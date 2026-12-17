@@ -1,5 +1,7 @@
 # Launcher Facile
 
+[![build](https://github.com/anicolod78/launcherFacile/actions/workflows/build.yml/badge.svg)](https://github.com/anicolod78/launcherFacile/actions/workflows/build.yml)
+
 Launcher Android a riquadri grandi, in stile Windows Phone, pensato per persone
 anziane. Una sola schermata, nessuna pagina da sfogliare, nessun trascinamento,
 nessun menu nascosto dietro una pressione prolungata.
