@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="tile_gap">6dp</dimen>
+    <dimen name="tile_padding">10dp</dimen>
+    <dimen name="screen_padding">10dp</dimen>
+    <dimen name="clock_size">56sp</dimen>
+    <dimen name="date_size">20sp</dimen>
+    <dimen name="settings_row_min_height">72dp</dimen>
+</resources>

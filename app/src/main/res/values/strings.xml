@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Launcher Facile</string>
+
+    <string name="settings_title">Impostazioni</string>
+    <string name="pick_apps_title">Scegli le app</string>
+    <string name="reorder_title">Ordina i riquadri</string>
+
+    <string name="pin_prompt">Inserisci il codice</string>
+    <string name="pin_wrong">Codice errato</string>
+    <string name="pin_hint">Codice</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="delete">Elimina</string>
+    <string name="close">Chiudi</string>
+
+    <string name="settings_apps">Scegli le app da mostrare</string>
+    <string name="settings_apps_sub">Spunta le app che devono comparire nella schermata</string>
+    <string name="settings_order">Ordina e colora i riquadri</string>
+    <string name="settings_order_sub">Sposta i riquadri in alto o in basso, cambia colore</string>
+    <string name="settings_add_contact">Aggiungi un riquadro Chiama</string>
+    <string name="settings_add_contact_sub">Un riquadro che chiama direttamente una persona</string>
+    <string name="settings_columns">Riquadri per riga</string>
+    <string name="settings_text_size">Dimensione del testo</string>
+    <string name="settings_show_clock">Mostra orologio e data</string>
+    <string name="settings_show_battery">Mostra la batteria</string>
+    <string name="settings_pin">Cambia il codice delle impostazioni</string>
+    <string name="settings_pin_sub">Serve per entrare qui. Codice iniziale: 1234</string>
+    <string name="settings_default_home">Imposta come schermata principale</string>
+    <string name="settings_default_home_sub">Apre le impostazioni di Android per scegliere questo launcher</string>
+    <string name="settings_exit">Torna alla schermata principale</string>
+
+    <string name="contact_name_hint">Nome (es. Maria)</string>
+    <string name="contact_number_hint">Numero di telefono</string>
+    <string name="add_contact_title">Riquadro Chiama</string>
+
+    <string name="empty_home">Nessun riquadro.\nTieni premuto l\'orologio per aprire le impostazioni.</string>
+    <string name="long_press_hint">Tieni premuto qui per le impostazioni</string>
+    <string name="search_apps">Cerca un\'app…</string>
+    <string name="selected_count">%1$d selezionate</string>
+    <string name="app_not_found">App non disponibile</string>
+    <string name="change_color">Colore</string>
+    <string name="change_glyph">Simbolo</string>
+    <string name="glyph_original">Icona originale dell\'app</string>
+    <string name="choose_glyph">Scegli il simbolo</string>
+    <string name="move_up">Su</string>
+    <string name="move_down">Giù</string>
+    <string name="rename">Rinomina</string>
+    <string name="rename_hint">Nome mostrato nel riquadro</string>
+    <string name="new_pin_hint">Nuovo codice (almeno 4 cifre)</string>
+    <string name="pin_changed">Codice aggiornato</string>
+    <string name="text_normal">Normale</string>
+    <string name="text_big">Grande</string>
+    <string name="text_huge">Molto grande</string>
+    <string name="battery_value">%1$d%%</string>
+    <string name="settings_white_icons">Icone bianche</string>
+    <string name="settings_white_icons_sub">Stile a riquadri pieni, come in Windows Phone</string>
+    <string name="tile_normal">Normale</string>
+    <string name="tile_wide">Largo</string>
+    <string name="add">Aggiungi</string>
+    <string name="pin_too_short">Il codice deve avere almeno 4 cifre</string>
+    <string name="no_tiles_yet">Nessun riquadro: scegli prima le app.</string>
+    <string name="contact_incomplete">Servono sia il nome sia il numero</string>
+    <string name="contact_added">Riquadro aggiunto</string>
+
+    <!-- Meteo -->
+    <string name="weather_degrees">%1$d°</string>
+    <string name="weather_loading">Aggiorno…</string>
+    <string name="weather_no_city">Scegli la città</string>
+    <string name="tile_weather">Meteo</string>
+    <string name="settings_weather">Mostra il riquadro meteo</string>
+    <string name="settings_weather_sub">Temperatura e condizione da Open-Meteo, servizio gratuito</string>
+    <string name="settings_city">Città del meteo</string>
+    <string name="settings_city_none">Non scelta</string>
+    <string name="city_search_title">Cerca la città</string>
+    <string name="city_search_hint">Nome della città (es. Trento)</string>
+    <string name="city_search_button">Cerca</string>
+    <string name="city_searching">Sto cercando…</string>
+    <string name="city_none_found">Nessuna città trovata. Controlla il nome e la connessione.</string>
+    <string name="city_chosen">Città impostata: %1$s</string>
+    <string name="weather_needs_city">Prima scegli la città</string>
+    <string name="weather_failed">Meteo non disponibile adesso</string>
+
+    <!-- Pallini di notifica -->
+    <string name="settings_badges">Pallini di notifica</string>
+    <string name="settings_badges_sub">Chiamate perse e messaggi non letti, contati sul riquadro</string>
+    <string name="settings_notification_access">Consenti la lettura delle notifiche</string>
+    <string name="settings_notification_access_sub">Serve una volta sola, nelle impostazioni di Android</string>
+    <string name="notification_access_on">Attivo</string>
+    <string name="notification_access_off">Da attivare</string>
+    <string name="badge_description">%1$s, %2$d notifiche</string>
+
+    <!-- Contatti dalla rubrica -->
+    <string name="contacts_title">Persone da chiamare</string>
+    <string name="settings_contacts">Scegli le persone dalla rubrica</string>
+    <string name="settings_contacts_sub">Fino a %1$d riquadri con la foto, per chiamare con un tocco</string>
+    <string name="contacts_search">Cerca una persona…</string>
+    <string name="contacts_max">Puoi scegliere al massimo %1$d persone</string>
+    <string name="contacts_no_permission">Senza accesso alla rubrica non si possono creare questi riquadri</string>
+    <string name="contacts_empty">La rubrica non ha contatti con un numero di telefono</string>
+    <string name="contact_tile_description">Chiama %1$s</string>
+</resources>

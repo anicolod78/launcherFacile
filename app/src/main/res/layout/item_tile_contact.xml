@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tile_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/tile_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:longClickable="false">
+
+    <!-- La foto riempie tutto il riquadro: la persona si riconosce a colpo d'occhio. -->
+    <ImageView
+        android:id="@+id/photo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no" />
+
+    <!-- Iniziali, quando il contatto non ha una foto in rubrica. -->
+    <TextView
+        android:id="@+id/initials"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:textColor="#FFFFFFFF"
+        android:textSize="52sp"
+        android:fontFamily="sans-serif-light"
+        android:includeFontPadding="false"
+        android:visibility="gone" />
+
+    <!-- Sfumatura sopra la fascia del nome, per staccarla dalla foto. -->
+    <View
+        android:id="@+id/scrim"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/tile_scrim" />
+
+    <!--
+        Fascia scura piena dietro al nome: con le foto chiare la sola sfumatura
+        non basta, e il nome deve restare leggibile sempre.
+    -->
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:background="#A6000000"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="17sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:includeFontPadding="false" />
+
+    <!-- Il riquadro contatto non mostra pallini, ma l'id serve all'adapter. -->
+    <TextView
+        android:id="@+id/badge"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:minWidth="34dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="6dp"
+        android:background="@drawable/badge_background"
+        android:gravity="center"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false"
+        android:visibility="gone" />
+
+</FrameLayout>

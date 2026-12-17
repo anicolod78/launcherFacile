@@ -1,0 +1,9 @@
+# Fine riga uniformi: lo script gradlew deve restare in LF anche su Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+*.jar binary
+*.png binary
+*.jpg binary
+*.apk binary
