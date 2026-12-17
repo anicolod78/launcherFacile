@@ -1,6 +1,6 @@
 # Cronologia delle versioni
 
-## Non ancora pubblicato
+## 1.1 — 17 dicembre 2026
 
 - Il riquadro meteo largo mostra anche le **previsioni dei prossimi 3 giorni**
   (giorno, condizione, massima e minima) sul lato destro, con la stessa
