@@ -18,3 +18,8 @@ captures/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Chiave di firma: non deve MAI entrare nel repository
+keystore.properties
+*.jks
+*.keystore

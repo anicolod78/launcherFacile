@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+/**
+ * Dati della chiave di firma. Stanno in keystore.properties, che NON entra nel
+ * repository: la chiave e la sua password restano su chi pubblica l'app.
+ * Se il file non c'e' si compila lo stesso, ma la release esce non firmata.
+ */
+val firma = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun datoFirma(chiave: String, variabile: String): String? =
+    firma.getProperty(chiave) ?: System.getenv(variabile)
 
 android {
     namespace = "it.launcherfacile"
@@ -19,8 +34,23 @@ android {
         viewBinding = true
     }
 
+    signingConfigs {
+        val percorso = datoFirma("storeFile", "LF_STORE_FILE")
+        if (percorso != null) {
+            create("release") {
+                storeFile = rootProject.file(percorso)
+                storePassword = datoFirma("storePassword", "LF_STORE_PASSWORD")
+                keyAlias = datoFirma("keyAlias", "LF_KEY_ALIAS")
+                keyPassword = datoFirma("keyPassword", "LF_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Se la chiave non c'e', l'APK esce non firmato e non si installa:
+            // e' voluto, meglio accorgersene subito che pubblicarlo cosi'.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
