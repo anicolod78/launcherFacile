@@ -60,6 +60,20 @@
                 android:ellipsize="end"
                 android:paddingTop="2dp" />
         </LinearLayout>
+
+        <!--
+            Previsioni dei prossimi giorni, in piccolo a destra. Le righe le
+            riempie l'adapter: qui c'e' solo il contenitore, vuoto quando il
+            riquadro non e' largo o il dato non e' ancora arrivato.
+        -->
+        <LinearLayout
+            android:id="@+id/forecast"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="end"
+            android:paddingStart="12dp"
+            android:visibility="gone" />
     </LinearLayout>
 
 </FrameLayout>

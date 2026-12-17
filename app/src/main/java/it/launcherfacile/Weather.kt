@@ -7,6 +7,8 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
@@ -18,6 +20,12 @@ object Weather {
 
     /** Condizione attuale in una localita'. */
     data class Current(val temperature: Int, val code: Int, val day: Boolean)
+
+    /** Un giorno di previsione: sigla del giorno, codice meteo, minima e massima. */
+    data class Day(val label: String, val code: Int, val min: Int, val max: Int)
+
+    /** Quello che si legge in una sola richiesta: adesso piu' i giorni dopo. */
+    data class Report(val current: Current, val days: List<Day>)
 
     /** Una localita' trovata cercando per nome. */
     data class Place(
@@ -31,13 +39,19 @@ object Weather {
     private const val GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
     private const val AGENT = "LauncherFacile/1.0"
 
+    /** Quanti giorni di previsione mostra il riquadro largo. */
+    const val DAYS = 3
+
     private val workers = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    /** Scarica la condizione attuale. Il risultato torna sul thread principale. */
-    fun load(latitude: Double, longitude: Double, onDone: (Current?) -> Unit) {
+    /**
+     * Scarica condizione attuale e previsioni dei giorni successivi, in una
+     * sola richiesta. Il risultato torna sul thread principale.
+     */
+    fun load(latitude: Double, longitude: Double, onDone: (Report?) -> Unit) {
         workers.execute {
-            val result = runCatching { fetchCurrent(latitude, longitude) }.getOrNull()
+            val result = runCatching { fetchReport(latitude, longitude) }.getOrNull()
             main.post { onDone(result) }
         }
     }
@@ -50,24 +64,73 @@ object Weather {
         }
     }
 
-    private fun fetchCurrent(latitude: Double, longitude: Double): Current? {
+    private fun fetchReport(latitude: Double, longitude: Double): Report? {
+        // forecast_days=4: oggi piu' i tre giorni che interessano al riquadro.
         val url = Uri.parse(FORECAST).buildUpon()
             .appendQueryParameter("latitude", format(latitude))
             .appendQueryParameter("longitude", format(longitude))
             .appendQueryParameter("current", "temperature_2m,weather_code,is_day")
+            .appendQueryParameter(
+                "daily",
+                "weather_code,temperature_2m_max,temperature_2m_min"
+            )
+            .appendQueryParameter("forecast_days", "4")
             .appendQueryParameter("timezone", "auto")
             .build()
             .toString()
 
         val body = get(url) ?: return null
-        val current = JSONObject(body).optJSONObject("current") ?: return null
+        val root = JSONObject(body)
+
+        val current = root.optJSONObject("current") ?: return null
         if (!current.has("temperature_2m")) return null
 
-        return Current(
+        val now = Current(
             temperature = Math.round(current.optDouble("temperature_2m", 0.0)).toInt(),
             code = current.optInt("weather_code", -1),
             day = current.optInt("is_day", 1) == 1
         )
+
+        return Report(now, parseDays(root.optJSONObject("daily")))
+    }
+
+    /**
+     * Legge i giorni di previsione saltando oggi, che e' gia' raccontato dalla
+     * condizione attuale. Se il servizio non li manda, torna una lista vuota e
+     * il riquadro mostra soltanto il meteo di adesso.
+     */
+    private fun parseDays(daily: JSONObject?): List<Day> {
+        daily ?: return emptyList()
+        val dates = daily.optJSONArray("time") ?: return emptyList()
+        val codes = daily.optJSONArray("weather_code")
+        val maxima = daily.optJSONArray("temperature_2m_max")
+        val minima = daily.optJSONArray("temperature_2m_min")
+
+        val days = mutableListOf<Day>()
+        for (i in 1 until dates.length()) {
+            if (days.size >= DAYS) break
+            val date = dates.optString(i).ifBlank { continue }
+            days.add(
+                Day(
+                    label = labelOf(date),
+                    code = codes?.optInt(i, -1) ?: -1,
+                    min = Math.round(minima?.optDouble(i, 0.0) ?: 0.0).toInt(),
+                    max = Math.round(maxima?.optDouble(i, 0.0) ?: 0.0).toInt()
+                )
+            )
+        }
+        return days
+    }
+
+    /** Da "2026-12-18" a "ven". Se la data non si capisce, resta il giorno. */
+    private fun labelOf(date: String): String {
+        val parsed = runCatching {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
+        }.getOrNull() ?: return date.takeLast(2)
+        return SimpleDateFormat("EEE", Locale.getDefault())
+            .format(parsed)
+            .replace(".", "")
+            .replaceFirstChar { it.uppercase() }
     }
 
     private fun fetchPlaces(query: String): List<Place> {
@@ -120,7 +183,7 @@ object Weather {
         }
     }
 
-    private fun format(value: Double): String = String.format(java.util.Locale.US, "%.4f", value)
+    private fun format(value: Double): String = String.format(Locale.US, "%.4f", value)
 
     /**
      * Descrizione in italiano dei codici meteo WMO usati da Open-Meteo.

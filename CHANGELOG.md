@@ -1,5 +1,13 @@
 # Cronologia delle versioni
 
+## Non ancora pubblicato
+
+- Il riquadro meteo largo mostra anche le **previsioni dei prossimi 3 giorni**
+  (giorno, condizione, massima e minima) sul lato destro, con la stessa
+  richiesta a Open-Meteo che porta il dato attuale.
+- Si può scegliere un'**app meteo da aprire** toccando il riquadro, dalle
+  impostazioni. Senza sceglierne una, il tocco continua ad aggiornare il dato.
+
 ## 1.0 — 17 dicembre 2026
 
 Prima versione pubblicata.

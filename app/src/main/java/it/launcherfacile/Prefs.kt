@@ -2,6 +2,8 @@ package it.launcherfacile
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Tutte le impostazioni del launcher, in un unico posto. */
 class Prefs(context: Context) {
@@ -87,6 +89,50 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_W_DAY, true)
         set(value) = sp.edit().putBoolean(KEY_W_DAY, value).apply()
 
+    /**
+     * Previsioni dei prossimi giorni, tenute da parte cosi' il riquadro le
+     * ridisegna subito anche prima che arrivi la risposta dalla rete.
+     */
+    var weatherDays: List<Weather.Day>
+        get() {
+            val raw = sp.getString(KEY_W_DAYS, null) ?: return emptyList()
+            val array = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
+            val days = mutableListOf<Weather.Day>()
+            for (i in 0 until array.length()) {
+                val o = array.optJSONObject(i) ?: continue
+                days.add(
+                    Weather.Day(
+                        label = o.optString("g"),
+                        code = o.optInt("c", -1),
+                        min = o.optInt("n", 0),
+                        max = o.optInt("x", 0)
+                    )
+                )
+            }
+            return days
+        }
+        set(value) {
+            val array = JSONArray()
+            value.forEach { day ->
+                array.put(
+                    JSONObject()
+                        .put("g", day.label)
+                        .put("c", day.code)
+                        .put("n", day.min)
+                        .put("x", day.max)
+                )
+            }
+            sp.edit().putString(KEY_W_DAYS, array.toString()).apply()
+        }
+
+    /**
+     * App da aprire toccando il riquadro meteo, come "pacchetto/classe".
+     * Null significa: nessuna app, il tocco aggiorna soltanto il dato.
+     */
+    var weatherApp: String?
+        get() = sp.getString(KEY_W_APP, null)?.ifBlank { null }
+        set(value) = sp.edit().putString(KEY_W_APP, value ?: "").apply()
+
     /** Quando e' arrivato l'ultimo dato, per non interrogare il servizio a ogni tocco. */
     var weatherUpdatedAt: Long
         get() = sp.getLong(KEY_W_AT, 0L)
@@ -101,6 +147,7 @@ class Prefs(context: Context) {
             .remove(KEY_W_CODE)
             .remove(KEY_W_DAY)
             .remove(KEY_W_AT)
+            .remove(KEY_W_DAYS)
             .apply()
     }
 
@@ -123,6 +170,8 @@ class Prefs(context: Context) {
         private const val KEY_W_CODE = "weather_code"
         private const val KEY_W_DAY = "weather_day"
         private const val KEY_W_AT = "weather_at"
+        private const val KEY_W_DAYS = "weather_days"
+        private const val KEY_W_APP = "weather_app"
 
         /** Tavolozza dei riquadri. L'indice colore di un Tile punta qui. */
         val PALETTE = intArrayOf(

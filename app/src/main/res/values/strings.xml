@@ -67,6 +67,11 @@
     <!-- Meteo -->
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_loading">Aggiorno…</string>
+    <string name="weather_min_max">%1$d° / %2$d°</string>
+    <string name="weather_app">App meteo da aprire</string>
+    <string name="weather_app_none">Nessuna: il tocco aggiorna soltanto</string>
+    <string name="weather_app_title">Scegli l\'app meteo</string>
+    <string name="weather_app_chosen">Toccando il riquadro si apre questa app</string>
     <string name="weather_no_city">Scegli la città</string>
     <string name="tile_weather">Meteo</string>
     <string name="settings_weather">Mostra il riquadro meteo</string>

@@ -200,18 +200,31 @@ class HomeActivity : AppCompatActivity() {
 
     private fun openTile(tile: Tile) {
         when (tile.kind) {
-            Tile.KIND_WEATHER -> {
-                if (prefs.hasCity) {
-                    refreshWeather(force = true)
-                } else {
-                    Toast.makeText(this, R.string.weather_needs_city, Toast.LENGTH_LONG).show()
-                }
-            }
+            Tile.KIND_WEATHER -> openWeather()
             Tile.KIND_CALL, Tile.KIND_CONTACT -> call(tile.key)
             else -> if (!Apps.launch(this, tile.key)) {
                 Toast.makeText(this, R.string.app_not_found, Toast.LENGTH_SHORT).show()
                 reload()
             }
+        }
+    }
+
+    /**
+     * Tocco sul riquadro meteo. Se nelle impostazioni e' stata scelta un'app
+     * meteo si apre quella, altrimenti il tocco serve ad aggiornare il dato.
+     */
+    private fun openWeather() {
+        val app = prefs.weatherApp
+        if (app != null) {
+            if (Apps.launch(this, app)) return
+            // App sparita: si toglie la scelta e si torna al comportamento base.
+            prefs.weatherApp = null
+            Toast.makeText(this, R.string.app_not_found, Toast.LENGTH_SHORT).show()
+        }
+        if (prefs.hasCity) {
+            refreshWeather(force = true)
+        } else {
+            Toast.makeText(this, R.string.weather_needs_city, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -225,17 +238,18 @@ class HomeActivity : AppCompatActivity() {
         if (adapter.weatherPosition() < 0) return
         if (!force && prefs.weatherIsFresh(WEATHER_MAX_AGE)) return
 
-        Weather.load(prefs.cityLatitude, prefs.cityLongitude) { current ->
+        Weather.load(prefs.cityLatitude, prefs.cityLongitude) { report ->
             if (isFinishing || isDestroyed) return@load
-            if (current == null) {
+            if (report == null) {
                 if (force) {
                     Toast.makeText(this, R.string.weather_failed, Toast.LENGTH_SHORT).show()
                 }
                 return@load
             }
-            prefs.weatherTemperature = current.temperature
-            prefs.weatherCode = current.code
-            prefs.weatherDay = current.day
+            prefs.weatherTemperature = report.current.temperature
+            prefs.weatherCode = report.current.code
+            prefs.weatherDay = report.current.day
+            prefs.weatherDays = report.days
             prefs.weatherUpdatedAt = System.currentTimeMillis()
 
             val position = adapter.weatherPosition()

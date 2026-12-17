@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
@@ -224,6 +225,52 @@ class TileAdapter(
         }
         val drawable = ContextCompat.getDrawable(context, iconRes)
         holder.icon?.setImageDrawable(drawable?.let { Icons.paintWhite(it) })
+
+        bindForecast(holder, tile, scale)
+    }
+
+    /**
+     * Le previsioni dei prossimi giorni, in piccolo sul lato destro. Solo sul
+     * riquadro largo: su un quadrato non ci starebbero senza diventare
+     * illeggibili, ed e' il contrario di quello che serve qui.
+     */
+    private fun bindForecast(holder: Holder, tile: Tile, scale: Float) {
+        val box = holder.forecast ?: return
+        val days = if (tile.wide) prefs.weatherDays else emptyList()
+
+        if (days.isEmpty()) {
+            box.visibility = View.GONE
+            return
+        }
+        box.visibility = View.VISIBLE
+
+        // Le righe si creano una volta sola e poi si riusano: l'adapter puo'
+        // ridisegnare il riquadro a ogni aggiornamento del meteo.
+        while (box.childCount < days.size) {
+            inflater.inflate(R.layout.item_forecast_day, box, true)
+        }
+        for (i in 0 until box.childCount) {
+            box.getChildAt(i).visibility = if (i < days.size) View.VISIBLE else View.GONE
+        }
+
+        days.forEachIndexed { index, day ->
+            val row = box.getChildAt(index) ?: return@forEachIndexed
+            val name = row.findViewById<TextView>(R.id.day)
+            val icon = row.findViewById<ImageView>(R.id.icon)
+            val temperature = row.findViewById<TextView>(R.id.temperature)
+
+            name.text = day.label
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f * scale)
+
+            temperature.text = context.getString(R.string.weather_min_max, day.max, day.min)
+            temperature.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f * scale)
+
+            // Di giorno, sempre: la previsione racconta la giornata, non la notte.
+            val res = Weather.iconOf(day.code, true)
+            icon.setImageDrawable(
+                ContextCompat.getDrawable(context, res)?.let { Icons.paintWhite(it) }
+            )
+        }
     }
 
     /**
@@ -314,6 +361,7 @@ class TileAdapter(
         val condition: TextView? = view.findViewById(R.id.condition)
         val sublabel: TextView? = view.findViewById(R.id.sublabel)
         val badge: TextView? = view.findViewById(R.id.badge)
+        val forecast: LinearLayout? = view.findViewById(R.id.forecast)
     }
 
     companion object {

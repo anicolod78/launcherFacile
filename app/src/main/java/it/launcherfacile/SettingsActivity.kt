@@ -74,6 +74,13 @@ class SettingsActivity : AppCompatActivity() {
             chooseCity()
         }
 
+        valueRow(R.string.weather_app, nomeAppMeteo()) {
+            startActivity(
+                Intent(this, AppPickerActivity::class.java)
+                    .putExtra(AppPickerActivity.EXTRA_SINGOLA, true)
+            )
+        }
+
         valueRow(R.string.settings_columns, prefs.columns.toString()) {
             choose(
                 getString(R.string.settings_columns),
@@ -275,6 +282,18 @@ class SettingsActivity : AppCompatActivity() {
      * Cerca la citta' per nome con il servizio di Open-Meteo e lascia scegliere
      * fra i risultati. Si spedisce solo il nome digitato qui.
      */
+    /**
+     * Nome dell'app che si apre toccando il riquadro meteo. Se l'app e' stata
+     * disinstallata si torna a dire "nessuna": meglio che mostrare il nome di
+     * qualcosa che non c'e' piu'.
+     */
+    private fun nomeAppMeteo(): String {
+        val chiave = prefs.weatherApp ?: return getString(R.string.settings_city_none)
+        val app = Apps.installed(this).firstOrNull { it.key == chiave }
+            ?: return getString(R.string.settings_city_none)
+        return app.label
+    }
+
     private fun chooseCity() {
         val field = EditText(this).apply {
             hint = getString(R.string.city_search_hint)

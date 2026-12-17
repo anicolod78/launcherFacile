@@ -12,14 +12,22 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Elenco di tutte le app con una casella da spuntare: spuntata significa
  * "mostrala nella schermata principale".
+ *
+ * La stessa schermata serve anche a scegliere una sola app (quella del meteo):
+ * in quel caso la scelta e' unica e il primo tocco chiude.
  */
 class AppPickerActivity : AppCompatActivity() {
+
+    /** true quando si sta scegliendo una sola app, non i riquadri da mostrare. */
+    private val sceltaSingola: Boolean
+        get() = intent.getBooleanExtra(EXTRA_SINGOLA, false)
 
     private lateinit var prefs: Prefs
     private lateinit var adapter: Adapter
@@ -34,11 +42,21 @@ class AppPickerActivity : AppCompatActivity() {
         prefs = Prefs(this)
 
         val header = findViewById<View>(R.id.header)
-        header.findViewById<TextView>(R.id.title).setText(R.string.pick_apps_title)
+        header.findViewById<TextView>(R.id.title).setText(
+            if (sceltaSingola) R.string.weather_app_title else R.string.pick_apps_title
+        )
         header.findViewById<Button>(R.id.done).setOnClickListener { finish() }
 
         all = Apps.installed(this)
-        prefs.tiles.filter { it.kind == Tile.KIND_APP }.forEach { selected.add(it.key) }
+        if (sceltaSingola) {
+            // Prima voce: togliere l'app, cosi' il riquadro torna ad aggiornare
+            // soltanto. Senza, non ci sarebbe modo di tornare indietro.
+            all = listOf(
+                AppEntry("", "", getString(R.string.weather_app_none))
+            ) + all
+        } else {
+            prefs.tiles.filter { it.kind == Tile.KIND_APP }.forEach { selected.add(it.key) }
+        }
 
         adapter = Adapter()
         val list = findViewById<RecyclerView>(R.id.list)
@@ -66,6 +84,7 @@ class AppPickerActivity : AppCompatActivity() {
      */
     override fun onPause() {
         super.onPause()
+        if (sceltaSingola) return
         val existing = prefs.tiles
         val kept = existing.filter {
             it.kind != Tile.KIND_APP || selected.contains(it.key)
@@ -108,11 +127,37 @@ class AppPickerActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val app = items[position]
             holder.title.text = app.label
+
+            if (sceltaSingola) {
+                bindSingola(holder, app)
+                return
+            }
+
             holder.icon.setImageDrawable(Apps.iconOf(this@AppPickerActivity, app.key))
             holder.check.isChecked = selected.contains(app.key)
             holder.itemView.setOnClickListener {
                 if (selected.contains(app.key)) selected.remove(app.key) else selected.add(app.key)
                 holder.check.isChecked = selected.contains(app.key)
+            }
+        }
+
+        /** Scelta unica: la spunta dice qual e' quella in uso, il tocco chiude. */
+        private fun bindSingola(holder: Holder, app: AppEntry) {
+            val nessuna = app.packageName.isBlank()
+            val scelta = if (nessuna) null else app.key
+
+            holder.icon.setImageDrawable(
+                if (nessuna) {
+                    ContextCompat.getDrawable(this@AppPickerActivity, R.drawable.ic_w_sun)
+                        ?.let { Icons.paintWhite(it) }
+                } else {
+                    Apps.iconOf(this@AppPickerActivity, app.key)
+                }
+            )
+            holder.check.isChecked = prefs.weatherApp == scelta
+            holder.itemView.setOnClickListener {
+                prefs.weatherApp = scelta
+                finish()
             }
         }
     }
@@ -121,5 +166,10 @@ class AppPickerActivity : AppCompatActivity() {
         val icon: ImageView = view.findViewById(R.id.icon)
         val title: TextView = view.findViewById(R.id.title)
         val check: CheckBox = view.findViewById(R.id.check)
+    }
+
+    companion object {
+        /** Chiedi una sola app invece dei riquadri da mostrare. */
+        const val EXTRA_SINGOLA = "scelta_singola"
     }
 }

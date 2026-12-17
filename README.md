@@ -51,7 +51,8 @@ Dentro si può:
   chiamata a quella persona, senza passare dalla rubrica.
 - **Scegliere le persone dalla rubrica** — fino a 5 contatti, ognuno diventa un
   riquadro con la sua foto (vedi sotto).
-- **Meteo** — attiva il riquadro meteo e sceglie la città (vedi sotto).
+- **Meteo** — attiva il riquadro meteo, sceglie la città e, volendo, l'app meteo
+  che si apre toccandolo (vedi sotto).
 - **Riquadri per riga**: 1, 2 o 3.
 - **Dimensione del testo**: normale, grande, molto grande.
 - **Mostrare o nascondere** orologio e batteria.
@@ -80,8 +81,17 @@ al primo colpo chiede la città.
 - **Cosa mostra**: temperatura in gradi, condizione in italiano (Sereno, Poco
   nuvoloso, Pioggia, Temporale…) e nome della città, con un disegno bianco
   diverso per ogni condizione — sole di giorno, luna di notte quando è sereno.
+- **Previsioni dei prossimi 3 giorni**, in piccolo sul lato destro: sigla del
+  giorno, disegno della condizione, massima e minima. Compaiono solo sul
+  riquadro largo; su un quadrato sarebbero illeggibili. Arrivano con la stessa
+  richiesta del dato attuale, quindi non costano un giro in più.
+- **Al tocco si può aprire un'app meteo** a scelta (impostazioni → *App meteo
+  da aprire*), per chi vuole il dettaglio: radar, ore, settimana. Se non se ne
+  sceglie nessuna, il tocco aggiorna il dato e basta. Se l'app scelta viene
+  disinstallata, il riquadro torna da solo ad aggiornare soltanto.
 - **Quando si aggiorna**: tornando alla schermata principale, se il dato ha più
-  di 15 minuti. Toccando il riquadro si aggiorna subito.
+  di 15 minuti. Toccando il riquadro si aggiorna subito, a meno che non sia
+  stata scelta un'app da aprire.
 - **Cosa viene spedito**: solo le coordinate della città scelta, in una
   normale richiesta HTTPS. Nessun identificativo, nessun dato personale.
 - **Senza rete** resta visibile l'ultimo dato letto; il riquadro non sparisce e
