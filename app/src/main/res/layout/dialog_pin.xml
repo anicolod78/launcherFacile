@@ -10,8 +10,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/pin_hint"
-        android:textSize="22sp"
-        android:inputType="numberPassword"
+        android:gravity="center"
+        android:textSize="30sp"
+        android:inputType="number"
         android:maxLines="1"
         android:importantForAutofill="no" />
 </LinearLayout>

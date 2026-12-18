@@ -1,5 +1,14 @@
 # Cronologia delle versioni
 
+## Non ancora pubblicato
+
+- Per aprire le impostazioni non serve più un codice fisso: la finestra mostra
+  **un numero di quattro cifre, diverso ogni volta**, e chiede di ricopiarlo.
+  Lo scopo non era tenere fuori l'anziano, ma evitare che ci entrasse senza
+  volerlo; un codice fisso si dimentica o si impara a memoria, e in entrambi i
+  casi manca il bersaglio.
+- Sparita la voce *Cambia il codice delle impostazioni*: non serve più.
+
 ## 1.1 — 17 dicembre 2026
 
 - Il riquadro meteo largo mostra anche le **previsioni dei prossimi 3 giorni**

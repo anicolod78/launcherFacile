@@ -86,7 +86,7 @@ class HomeActivity : AppCompatActivity() {
         // Le impostazioni si aprono solo tenendo premuto l'intestazione e
         // digitando il codice: l'anziano non ci finisce dentro per sbaglio.
         header.setOnLongClickListener {
-            PinDialog.ask(this, prefs) {
+            PinDialog.ask(this) {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
             true

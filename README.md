@@ -37,8 +37,15 @@ Il tasto Home riporta sempre in cima alla lista.
 
 ## Impostazioni (per chi assiste)
 
-Si entra **tenendo premuto l'orologio** e digitando il codice.
-Codice iniziale: **1234** (si cambia dalle impostazioni stesse).
+Si entra **tenendo premuto l'orologio**. Compare una finestra che dice cosa
+sta per succedere e mostra **un numero di quattro cifre, diverso ogni volta**:
+va ricopiato nel campo sotto.
+
+Non è una password e non vuole esserlo: il numero è scritto lì, quindi chiunque
+può entrare. Serve a un'altra cosa — impedire che ci si finisca dentro **senza
+volerlo**. Un codice fisso avrebbe fatto il contrario: o lo si dimentica, e
+allora nemmeno chi assiste riesce più a entrare, o lo si impara a memoria e si
+torna a digitarlo distrattamente.
 
 Dentro si può:
 
@@ -59,7 +66,6 @@ Dentro si può:
 - **Icone bianche** on/off (se off, si vedono le icone originali a colori).
 - **Pallini di notifica** on/off e **Consenti la lettura delle notifiche**
   (vedi sotto).
-- **Cambiare il codice**.
 - **Impostare come schermata principale** (apre le impostazioni Android).
 
 Alla prima apertura la schermata viene già riempita da sola con quello che
@@ -196,8 +202,10 @@ launcher.
   chiedere con la finestrella normale.
 - I contatti vengono letti una volta, quando si scelgono. Se in rubrica cambia
   il numero o la foto, il riquadro va rifatto togliendo e rimettendo la spunta.
-- Le impostazioni sono protette da un codice, non da una password di sistema:
-  tengono fuori da sbagli involontari, non da chi vuole entrare a tutti i costi.
+- Le impostazioni non sono protette: il numero da digitare è scritto nella
+  finestra stessa. Tengono fuori dagli sbagli involontari, non da chi vuole
+  entrare. Se serve impedirlo davvero, la strada è il controllo parentale di
+  Android, non questo launcher.
 
 ## Licenza
 

@@ -20,10 +20,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_FIRST_RUN, true)
         set(value) = sp.edit().putBoolean(KEY_FIRST_RUN, value).apply()
 
-    var pin: String
-        get() = sp.getString(KEY_PIN, DEFAULT_PIN) ?: DEFAULT_PIN
-        set(value) = sp.edit().putString(KEY_PIN, value).apply()
-
     /** Riquadri per riga: 1, 2 o 3. */
     var columns: Int
         get() = sp.getInt(KEY_COLUMNS, 3).coerceIn(1, 3)
@@ -153,10 +149,8 @@ class Prefs(context: Context) {
 
     companion object {
         private const val NO_VALUE = Int.MIN_VALUE
-        const val DEFAULT_PIN = "1234"
         private const val KEY_TILES = "tiles"
         private const val KEY_FIRST_RUN = "first_run"
-        private const val KEY_PIN = "pin"
         private const val KEY_COLUMNS = "columns"
         private const val KEY_TEXT_SIZE = "text_size"
         private const val KEY_SHOW_CLOCK = "show_clock"

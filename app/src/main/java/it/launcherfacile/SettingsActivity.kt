@@ -141,10 +141,6 @@ class SettingsActivity : AppCompatActivity() {
             openNotificationAccess()
         }
 
-        row(R.string.settings_pin, R.string.settings_pin_sub) {
-            PinDialog.change(this, prefs) { build() }
-        }
-
         row(R.string.settings_default_home, R.string.settings_default_home_sub) {
             openHomeSettings()
         }

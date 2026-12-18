@@ -6,9 +6,10 @@
     <string name="pick_apps_title">Scegli le app</string>
     <string name="reorder_title">Ordina i riquadri</string>
 
-    <string name="pin_prompt">Inserisci il codice</string>
-    <string name="pin_wrong">Codice errato</string>
-    <string name="pin_hint">Codice</string>
+    <string name="pin_prompt">Stai per aprire le impostazioni</string>
+    <string name="pin_message">Qui si cambia come funziona il telefono. Se vuoi davvero entrare, scrivi questo numero:\n\n%1$s</string>
+    <string name="pin_wrong">Numero sbagliato: non si entra</string>
+    <string name="pin_hint">Scrivi il numero</string>
     <string name="ok">OK</string>
     <string name="cancel">Annulla</string>
     <string name="save">Salva</string>
@@ -25,8 +26,6 @@
     <string name="settings_text_size">Dimensione del testo</string>
     <string name="settings_show_clock">Mostra orologio e data</string>
     <string name="settings_show_battery">Mostra la batteria</string>
-    <string name="settings_pin">Cambia il codice delle impostazioni</string>
-    <string name="settings_pin_sub">Serve per entrare qui. Codice iniziale: 1234</string>
     <string name="settings_default_home">Imposta come schermata principale</string>
     <string name="settings_default_home_sub">Apre le impostazioni di Android per scegliere questo launcher</string>
     <string name="settings_exit">Torna alla schermata principale</string>
@@ -48,8 +47,6 @@
     <string name="move_down">Giù</string>
     <string name="rename">Rinomina</string>
     <string name="rename_hint">Nome mostrato nel riquadro</string>
-    <string name="new_pin_hint">Nuovo codice (almeno 4 cifre)</string>
-    <string name="pin_changed">Codice aggiornato</string>
     <string name="text_normal">Normale</string>
     <string name="text_big">Grande</string>
     <string name="text_huge">Molto grande</string>
@@ -59,7 +56,6 @@
     <string name="tile_normal">Normale</string>
     <string name="tile_wide">Largo</string>
     <string name="add">Aggiungi</string>
-    <string name="pin_too_short">Il codice deve avere almeno 4 cifre</string>
     <string name="no_tiles_yet">Nessun riquadro: scegli prima le app.</string>
     <string name="contact_incomplete">Servono sia il nome sia il numero</string>
     <string name="contact_added">Riquadro aggiunto</string>
