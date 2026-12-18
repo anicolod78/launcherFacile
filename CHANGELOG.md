@@ -1,6 +1,6 @@
 # Cronologia delle versioni
 
-## Non ancora pubblicato
+## 1.2 — 18 dicembre 2026
 
 - Per aprire le impostazioni non serve più un codice fisso: la finestra mostra
   **un numero di quattro cifre, diverso ogni volta**, e chiede di ricopiarlo.
