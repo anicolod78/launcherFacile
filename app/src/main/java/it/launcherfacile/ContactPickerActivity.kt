@@ -131,7 +131,8 @@ class ContactPickerActivity : AppCompatActivity() {
                     key = contact.number,
                     label = contact.name,
                     color = color % Prefs.PALETTE.size,
-                    wide = false,
+                    width = 1,
+                    height = 1,
                     photo = ContactsRepo.copyPhoto(this, contact)
                 )
             )

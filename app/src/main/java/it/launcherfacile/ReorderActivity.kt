@@ -97,6 +97,61 @@ class ReorderActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Scelta della misura del riquadro, in caselle della griglia.
+     *
+     * Le larghezze si fermano al numero di colonne impostato: offrire un 3x1
+     * quando la schermata ha due colonne vorrebbe dire promettere qualcosa che
+     * poi viene stretto d'ufficio.
+     */
+    private fun chooseSize(position: Int) {
+        val tile = tiles[position]
+        val colonne = prefs.columns.coerceIn(1, Tile.MAX_WIDTH)
+
+        val misure = mutableListOf<Pair<Int, Int>>()
+        for (altezza in 1..Tile.MAX_HEIGHT) {
+            for (larghezza in 1..colonne) {
+                misure.add(larghezza to altezza)
+            }
+        }
+
+        val voci = misure.map { (larghezza, altezza) ->
+            getString(
+                R.string.tile_size_option,
+                larghezza,
+                altezza,
+                nomeMisura(larghezza, altezza, colonne)
+            )
+        }
+        val attuale = misure.indexOfFirst {
+            it.first == tile.width.coerceAtMost(colonne) && it.second == tile.height
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.tile_size)
+            .setSingleChoiceItems(voci.toTypedArray(), attuale) { dialog, which ->
+                dialog.dismiss()
+                val (larghezza, altezza) = misure[which]
+                tile.width = larghezza
+                tile.height = altezza
+                adapter.notifyItemChanged(position)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Il nome di una misura, perche' "2 x 1" da solo non dice granche'. */
+    private fun nomeMisura(larghezza: Int, altezza: Int, colonne: Int): String = when {
+        larghezza == 1 && altezza == 1 -> getString(R.string.tile_size_small)
+        altezza == 1 && larghezza >= colonne -> getString(R.string.tile_size_row)
+        altezza == 1 -> getString(R.string.tile_size_wide)
+        larghezza == 1 -> getString(R.string.tile_size_tall)
+        larghezza >= colonne && altezza >= Tile.MAX_HEIGHT ->
+            getString(R.string.tile_size_screen)
+        larghezza == altezza -> getString(R.string.tile_size_square)
+        else -> getString(R.string.tile_size_big)
+    }
+
     private inner class Adapter : RecyclerView.Adapter<Holder>() {
 
         override fun getItemCount(): Int = tiles.size
@@ -141,7 +196,7 @@ class ReorderActivity : AppCompatActivity() {
                 holder.swatch.setImageDrawable(d?.let { Icons.paintWhite(it) })
             }
 
-            holder.wide.setText(if (tile.wide) R.string.tile_wide else R.string.tile_normal)
+            holder.size.text = getString(R.string.tile_size_value, tile.width, tile.height)
 
             holder.up.isEnabled = position > 0
             holder.down.isEnabled = position < tiles.size - 1
@@ -164,11 +219,9 @@ class ReorderActivity : AppCompatActivity() {
                 val index = holder.bindingAdapterPosition
                 if (index != RecyclerView.NO_POSITION) chooseGlyph(index)
             }
-            holder.wide.setOnClickListener {
+            holder.size.setOnClickListener {
                 val index = holder.bindingAdapterPosition
-                if (index == RecyclerView.NO_POSITION) return@setOnClickListener
-                tile.wide = !tile.wide
-                notifyItemChanged(index)
+                if (index != RecyclerView.NO_POSITION) chooseSize(index)
             }
             holder.rename.setOnClickListener {
                 val index = holder.bindingAdapterPosition
@@ -191,7 +244,7 @@ class ReorderActivity : AppCompatActivity() {
         val down: Button = view.findViewById(R.id.down)
         val color: Button = view.findViewById(R.id.color)
         val glyph: Button = view.findViewById(R.id.glyph)
-        val wide: Button = view.findViewById(R.id.wide)
+        val size: Button = view.findViewById(R.id.size)
         val rename: Button = view.findViewById(R.id.rename)
         val remove: Button = view.findViewById(R.id.remove)
     }

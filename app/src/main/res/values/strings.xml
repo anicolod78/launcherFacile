@@ -18,8 +18,8 @@
 
     <string name="settings_apps">Scegli le app da mostrare</string>
     <string name="settings_apps_sub">Spunta le app che devono comparire nella schermata</string>
-    <string name="settings_order">Ordina e colora i riquadri</string>
-    <string name="settings_order_sub">Sposta i riquadri in alto o in basso, cambia colore</string>
+    <string name="settings_order">Ordina, colora e ridimensiona i riquadri</string>
+    <string name="settings_order_sub">Sposta i riquadri, cambia colore e misura</string>
     <string name="settings_add_contact">Aggiungi un riquadro Chiama</string>
     <string name="settings_add_contact_sub">Un riquadro che chiama direttamente una persona</string>
     <string name="settings_columns">Riquadri per riga</string>
@@ -53,8 +53,20 @@
     <string name="battery_value">%1$d%%</string>
     <string name="settings_white_icons">Icone bianche</string>
     <string name="settings_white_icons_sub">Stile a riquadri pieni, come in Windows Phone</string>
-    <string name="tile_normal">Normale</string>
-    <string name="tile_wide">Largo</string>
+    <string name="tile_size">Misura del riquadro</string>
+    <string name="tile_size_value">%1$d × %2$d</string>
+    <string name="tile_size_option">%1$d × %2$d — %3$s</string>
+    <string name="tile_size_small">piccolo</string>
+    <string name="tile_size_wide">largo</string>
+    <string name="tile_size_row">tutta la riga</string>
+    <string name="tile_size_tall">alto</string>
+    <string name="tile_size_square">quadrato grande</string>
+    <string name="tile_size_big">molto grande</string>
+    <string name="tile_size_screen">quasi tutto lo schermo</string>
+    <string name="clock_opens_alarms">Orologio: tocca per le sveglie</string>
+    <string name="clock_alarm_at">Sveglia %1$s</string>
+    <string name="clock_timer_running">Timer in corso</string>
+    <string name="clock_no_app">Nessuna app per le sveglie</string>
     <string name="add">Aggiungi</string>
     <string name="no_tiles_yet">Nessun riquadro: scegli prima le app.</string>
     <string name="contact_incomplete">Servono sia il nome sia il numero</string>

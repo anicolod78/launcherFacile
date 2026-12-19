@@ -236,7 +236,7 @@ class SettingsActivity : AppCompatActivity() {
                         key = phone,
                         label = label,
                         color = tiles.size % Prefs.PALETTE.size,
-                        wide = true,
+                        width = Tile.MAX_WIDTH,
                         glyph = "phone"
                     )
                 )
@@ -261,7 +261,7 @@ class SettingsActivity : AppCompatActivity() {
                         key = "meteo",
                         label = getString(R.string.tile_weather),
                         color = 0,
-                        wide = true
+                        width = Tile.MAX_WIDTH
                     )
                 )
                 prefs.tiles = tiles

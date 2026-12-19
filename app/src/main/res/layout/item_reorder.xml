@@ -85,7 +85,7 @@
             android:textColor="#FFFFFFFF" />
 
         <Button
-            android:id="@+id/wide"
+            android:id="@+id/size"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="48dp"

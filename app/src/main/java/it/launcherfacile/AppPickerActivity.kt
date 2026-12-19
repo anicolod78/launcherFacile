@@ -101,7 +101,8 @@ class AppPickerActivity : AppCompatActivity() {
                     key = key,
                     label = label,
                     color = color % Prefs.PALETTE.size,
-                    wide = false
+                    width = 1,
+                    height = 1
                 )
             )
             color++

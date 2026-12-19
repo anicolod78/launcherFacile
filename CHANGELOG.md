@@ -1,5 +1,23 @@
 # Cronologia delle versioni
 
+## Non ancora pubblicato
+
+- I riquadri hanno una **misura libera**, contata in caselle: da 1×1 fino a 3×3,
+  quindi anche il **quadrato grande 2×2** che prima non si poteva fare. Si
+  sceglie in *Ordina, colora e ridimensiona i riquadri*. I riquadri si
+  incastrano nel primo posto libero, così accanto a un 2×2 i successivi
+  riempiono la colonna rimasta senza lasciare buchi.
+- La griglia non è più una `RecyclerView`: riquadri alti più di una riga
+  chiedono un incastro a due dimensioni che il `GridLayoutManager` non sa fare.
+- **Toccando l'orologio** si aprono le sveglie, come su qualunque telefono
+  Android. La pressione prolungata resta quella delle impostazioni.
+- Sotto la data compaiono la **prossima sveglia** e l'avviso di un **timer in
+  corso**; toccandoli si apre l'orologio. La sveglia la dichiara il sistema, il
+  timer si riconosce dalla notifica dell'app orologio — e quella notifica non
+  accende più anche il pallino rosso sul riquadro.
+- Corretto: su un riquadro grande il nome veniva tagliato in basso, perché
+  l'autodimensionamento del testo misurava la riga alla dimensione più piccola.
+
 ## 1.2 — 18 dicembre 2026
 
 - Per aprire le impostazioni non serve più un codice fisso: la finestra mostra

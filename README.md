@@ -19,8 +19,11 @@ nessun menu nascosto dietro una pressione prolungata.
   dell'app in basso a sinistra.
 - Se i riquadri non ci stanno, la griglia scorre verticalmente: è sempre una
   lista sola, mai pagine affiancate.
-- Un riquadro può essere **normale** (quadrato) o **largo** (tutta la riga), per
-  mettere in evidenza le cose più usate, per esempio il telefono.
+- Ogni riquadro ha la **misura che si vuole**, contata in caselle della griglia:
+  1×1 il quadratino, 2×1 largo, 3×1 tutta la riga, 2×2 un quadrato grande,
+  fino a 3×3. I riquadri si incastrano da soli nel primo posto libero, quindi
+  accanto a un 2×2 i due successivi riempiono la colonna rimasta: niente buchi.
+  Serve per dare peso alle cose più usate — il telefono grande, il resto piccolo.
 
 ## Cosa è stato tolto di proposito
 
@@ -52,7 +55,9 @@ Dentro si può:
 - **Scegliere le app da mostrare** — elenco di tutto ciò che è installato, con
   casella da spuntare e campo di ricerca.
 - **Ordinare e colorare i riquadri** — si sposta con i pulsanti ▲ ▼, non con il
-  trascinamento. Per ogni riquadro: colore (10 tinte), simbolo (16 disegni bianchi inclusi, oppure l'icona originale dell'app), larghezza normale/larga,
+  trascinamento. Per ogni riquadro: colore (10 tinte), simbolo (16 disegni
+  bianchi inclusi, oppure l'icona originale dell'app), **misura** (dalle nove
+  combinazioni fra 1 e 3 caselle di lato, limitate alle colonne impostate),
   rinomina (per esempio "WhatsApp" → "Messaggi"), elimina.
 - **Aggiungere un riquadro "Chiama"** — nome + numero: toccandolo parte la
   chiamata a quella persona, senza passare dalla rubrica.
@@ -71,6 +76,37 @@ Dentro si può:
 Alla prima apertura la schermata viene già riempita da sola con quello che
 trova sul telefono: Telefono, Messaggi, Contatti, Fotocamera, Foto, Internet,
 Email, Sveglia, Calendario, Impostazioni.
+
+## L'orologio
+
+Un tocco sull'orologio apre le **sveglie**, come su qualunque telefono Android:
+viene lanciato l'intento standard `SHOW_ALARMS`, quindi risponde l'app orologio
+di sistema, qualunque sia. La **pressione prolungata** resta quella delle
+impostazioni, altrimenti proprio sull'orologio non ci si arriverebbe più.
+
+Sotto la data compare una riga con la **prossima sveglia** e l'avviso che c'è un
+**timer in corso**. Sparisce quando non c'è né l'una né l'altro, invece di
+restare lì vuota. Toccandola si apre l'orologio: sui timer se ce n'è uno in
+corso, altrimenti sulle sveglie.
+
+La sveglia la dichiara il sistema (`AlarmManager.getNextAlarmClock`): vale per
+qualunque app di sveglie e non richiede alcun permesso.
+
+Il timer no. **Android non offre alcun modo per chiedere "ci sono timer
+attivi?"**: i timer vivono dentro l'app dell'orologio e basta. L'unica traccia
+visibile è la notifica che l'orologio lascia mentre il timer scorre, ed è quella
+che il launcher cerca — quindi serve l'accesso alle notifiche, lo stesso che
+accende i pallini. Senza quel permesso la sveglia si vede lo stesso, il timer
+no.
+
+Riconoscere quella notifica è una scommessa ragionata, non una certezza:
+l'orologio di Google non la marca come fissa, non dichiara una categoria e non
+espone il cronometro, perché disegna una vista tutta sua. Resta il nome del
+canale ("Timers"), ed è quello che si guarda, insieme alla categoria
+`stopwatch` e al cronometro per le altre app. Le notifiche delle sveglie sono
+escluse di proposito: la sveglia è già scritta accanto, con la sua ora. Quella
+del timer non accende anche il pallino rosso sul riquadro dell'orologio: si
+racconta già da sola sotto l'ora.
 
 ## Il riquadro meteo
 
@@ -191,6 +227,14 @@ launcher.
   la finestra "apri con" si prende la prima app vera, e quando rubrica e
   telefono stanno nello stesso pacchetto con due scorciatoie diverse (succede
   su ColorOS) si tengono entrambi i riquadri.
+- La griglia è un `ViewGroup` scritto a mano (`TileGrid`) dentro uno
+  `ScrollView`, non una `RecyclerView`: con riquadri che occupano più righe
+  serve un incastro a due dimensioni, che un `GridLayoutManager` non sa fare —
+  sa allargare, non allungare. I riquadri sono poche decine, stanno in memoria
+  senza problemi, e il riciclo delle viste non serviva.
+- L'autodimensionamento del nome vuole un'altezza esplicita: con
+  `wrap_content` Android misura la riga alla dimensione più piccola, e su un
+  riquadro grande le lettere con la coda restano tagliate.
 - Le impostazioni stanno in `SharedPreferences`; l'elenco dei riquadri è JSON.
 - Provato su emulatore Android 16 e su un **Oppo A5 2020** (Android 10,
   ColorOS 7.1), che è il tipo di telefono economico a cui è destinato.
@@ -200,6 +244,13 @@ launcher.
 - I pallini di notifica funzionano solo dopo aver concesso a mano l'accesso alle
   notifiche nelle impostazioni Android: è un permesso che Android non lascia
   chiedere con la finestrella normale.
+- Il **timer in corso** si riconosce dalla notifica dell'app orologio, non da
+  un'interfaccia ufficiale che non esiste: con un'app orologio che nomina i
+  propri canali in modo diverso, l'avviso può non comparire. La sveglia invece
+  arriva dal sistema ed è affidabile.
+- Un riquadro più largo delle colonne impostate viene **stretto** a quelle: un
+  3×1 su una schermata a 2 colonne occupa 2 caselle. La misura salvata resta
+  quella scelta, e torna com'era rimettendo le 3 colonne.
 - I contatti vengono letti una volta, quando si scelgono. Se in rubrica cambia
   il numero o la foto, il riquadro va rifatto togliendo e rimettendo la spunta.
 - Le impostazioni non sono protette: il numero da digitare è scritto nella

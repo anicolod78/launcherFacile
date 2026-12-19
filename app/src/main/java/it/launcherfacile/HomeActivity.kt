@@ -1,12 +1,12 @@
 package it.launcherfacile
 
 import android.Manifest
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -14,13 +14,13 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.core.widget.TextViewCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -32,19 +32,26 @@ import java.util.Locale
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var prefs: Prefs
-    private lateinit var grid: RecyclerView
-    private lateinit var adapter: TileAdapter
+    private lateinit var grid: TileGrid
+    private lateinit var scroll: ScrollView
+    private lateinit var views: TileViews
     private lateinit var header: LinearLayout
     private lateinit var clock: TextView
     private lateinit var date: TextView
     private lateinit var battery: TextView
+    private lateinit var alarm: TextView
     private lateinit var empty: TextView
 
     private var pendingCall: String? = null
-    private var tileSize = 0
+
+    /** I riquadri attualmente disegnati, gia' ripuliti da quelli non validi. */
+    private var shown: List<Tile> = emptyList()
 
     private val clockReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = updateClock()
+        override fun onReceive(context: Context?, intent: Intent?) {
+            updateClock()
+            updateAlarm()
+        }
     }
 
     private val batteryReceiver = object : BroadcastReceiver() {
@@ -57,11 +64,17 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** I conteggi delle notifiche sono cambiati: si ridisegnano i pallini. */
+    /** I conteggi delle notifiche sono cambiati: pallini e timer si ridisegnano. */
     private val badgeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            adapter.notifyDataSetChanged()
+            views.render(grid, shown)
+            updateAlarm()
         }
+    }
+
+    /** Una sveglia e' stata messa o tolta, anche da un'altra app. */
+    private val alarmReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = updateAlarm()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,7 +86,9 @@ class HomeActivity : AppCompatActivity() {
         clock = findViewById(R.id.clock)
         date = findViewById(R.id.date)
         battery = findViewById(R.id.battery)
+        alarm = findViewById(R.id.alarm)
         empty = findViewById(R.id.empty)
+        scroll = findViewById(R.id.scroll)
         grid = findViewById(R.id.tiles)
 
         if (prefs.firstRun) {
@@ -83,15 +98,18 @@ class HomeActivity : AppCompatActivity() {
 
         setUpGrid()
 
-        // Le impostazioni si aprono solo tenendo premuto l'intestazione e
-        // digitando il codice: l'anziano non ci finisce dentro per sbaglio.
-        header.setOnLongClickListener {
-            PinDialog.ask(this) {
-                startActivity(Intent(this, SettingsActivity::class.java))
-            }
-            true
-        }
-        header.setOnClickListener { /* un tocco non fa nulla */ }
+        // Le impostazioni si aprono solo tenendo premuta l'intestazione e
+        // digitando il numero: l'anziano non ci finisce dentro per sbaglio.
+        header.setOnLongClickListener { askSettings() }
+        header.setOnClickListener { /* un tocco sull'intestazione non fa nulla */ }
+
+        // Un tocco sull'orologio apre le sveglie, come su qualunque orologio di
+        // Android; la pressione prolungata resta quella delle impostazioni,
+        // altrimenti proprio sull'orologio smetterebbe di funzionare.
+        clock.setOnClickListener { openAlarms() }
+        clock.setOnLongClickListener { askSettings() }
+        alarm.setOnClickListener { openClockApp() }
+        alarm.setOnLongClickListener { askSettings() }
 
         // Il tasto Indietro non deve portare da nessuna parte: questa e' la
         // schermata principale e ci si resta.
@@ -100,48 +118,41 @@ class HomeActivity : AppCompatActivity() {
         })
     }
 
+    private fun askSettings(): Boolean {
+        PinDialog.ask(this) {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        return true
+    }
+
     private fun setUpGrid() {
-        adapter = TileAdapter(this, prefs) { tile -> openTile(tile) }
-        grid.adapter = adapter
-        grid.setHasFixedSize(false)
-        grid.itemAnimator = null
-        applyLayoutManager()
-        grid.addItemDecoration(GapDecoration())
+        views = TileViews(this, prefs) { tile -> openTile(tile) }
+        applyGridPrefs()
 
         grid.viewTreeObserver.addOnGlobalLayoutListener(object :
             ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
                 if (grid.width > 0) {
                     grid.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    recomputeTileSize()
                     reload()
                 }
             }
         })
     }
 
-    private fun applyLayoutManager() {
-        val columns = prefs.columns
-        val lm = GridLayoutManager(this, columns)
-        lm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int =
-                if (adapter.isWide(position)) columns else 1
-        }
-        grid.layoutManager = lm
-    }
-
-    private fun recomputeTileSize() {
-        val columns = prefs.columns
-        val gap = resources.getDimensionPixelSize(R.dimen.tile_gap)
-        val usable = grid.width - grid.paddingStart - grid.paddingEnd
-        tileSize = ((usable - gap * (columns - 1)) / columns).coerceAtLeast(1)
-        adapter.tileSize = tileSize
+    private fun applyGridPrefs() {
+        grid.columns = prefs.columns
+        grid.gap = resources.getDimensionPixelSize(R.dimen.tile_gap)
     }
 
     override fun onResume() {
         super.onResume()
         registerReceiver(clockReceiver, IntentFilter(Intent.ACTION_TIME_TICK))
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        registerReceiver(
+            alarmReceiver,
+            IntentFilter(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
+        )
         ContextCompat.registerReceiver(
             this,
             badgeReceiver,
@@ -150,22 +161,23 @@ class HomeActivity : AppCompatActivity() {
         )
         updateClock()
         applyHeaderPrefs()
-        applyLayoutManager()
-        if (grid.width > 0) recomputeTileSize()
+        applyGridPrefs()
         reload()
+        updateAlarm()
     }
 
     override fun onPause() {
         super.onPause()
         runCatching { unregisterReceiver(clockReceiver) }
         runCatching { unregisterReceiver(batteryReceiver) }
+        runCatching { unregisterReceiver(alarmReceiver) }
         runCatching { unregisterReceiver(badgeReceiver) }
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        // Premendo il tasto Home si torna sempre in cima alla lista.
-        grid.scrollToPosition(0)
+        // Premendo il tasto Home si torna sempre in cima alla schermata.
+        scroll.scrollTo(0, 0)
     }
 
     /** Ricarica i riquadri, togliendo quelli di app disinstallate. */
@@ -174,10 +186,11 @@ class HomeActivity : AppCompatActivity() {
         val valid = saved.filter { it.kind != Tile.KIND_APP || Apps.isInstalled(this, it.key) }
         if (valid.size != saved.size) prefs.tiles = valid.toMutableList()
 
-        adapter.submit(valid)
+        shown = valid
+        views.render(grid, valid)
         refreshWeather(force = false)
         empty.visibility = if (valid.isEmpty()) View.VISIBLE else View.GONE
-        grid.visibility = if (valid.isEmpty()) View.GONE else View.VISIBLE
+        scroll.visibility = if (valid.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun applyHeaderPrefs() {
@@ -187,6 +200,7 @@ class HomeActivity : AppCompatActivity() {
         clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 56f * scale)
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f * scale)
         battery.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f * scale)
+        alarm.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f * scale)
     }
 
     private fun updateClock() {
@@ -196,6 +210,38 @@ class HomeActivity : AppCompatActivity() {
         clock.text = SimpleDateFormat(pattern, italian).format(now)
         val formatted = SimpleDateFormat("EEEE d MMMM", italian).format(now)
         date.text = formatted.replaceFirstChar { it.uppercase(italian) }
+    }
+
+    /**
+     * La riga sotto la data: la prossima sveglia e il timer in corso. Se non
+     * c'e' niente da dire la riga sparisce, invece di restare li' vuota.
+     */
+    private fun updateAlarm() {
+        val testo = Clock.summary(this)
+        if (testo.isNullOrBlank()) {
+            alarm.visibility = View.GONE
+            return
+        }
+        alarm.visibility = View.VISIBLE
+        alarm.text = testo
+        alarm.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_g_alarm, 0, 0, 0)
+        TextViewCompat.setCompoundDrawableTintList(
+            alarm,
+            ContextCompat.getColorStateList(this, R.color.on_background_dim)
+        )
+    }
+
+    /** Apre le sveglie dell'orologio di sistema. */
+    private fun openAlarms() {
+        if (!Clock.openAlarms(this)) {
+            Toast.makeText(this, R.string.clock_no_app, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Con un timer in corso si va sui timer, altrimenti sulle sveglie. */
+    private fun openClockApp() {
+        if (Badges.timerRunning(this) && Clock.openTimers(this)) return
+        openAlarms()
     }
 
     private fun openTile(tile: Tile) {
@@ -235,7 +281,7 @@ class HomeActivity : AppCompatActivity() {
      */
     private fun refreshWeather(force: Boolean) {
         if (!prefs.hasCity) return
-        if (adapter.weatherPosition() < 0) return
+        if (shown.none { it.kind == Tile.KIND_WEATHER }) return
         if (!force && prefs.weatherIsFresh(WEATHER_MAX_AGE)) return
 
         Weather.load(prefs.cityLatitude, prefs.cityLongitude) { report ->
@@ -252,8 +298,7 @@ class HomeActivity : AppCompatActivity() {
             prefs.weatherDays = report.days
             prefs.weatherUpdatedAt = System.currentTimeMillis()
 
-            val position = adapter.weatherPosition()
-            if (position >= 0) adapter.notifyItemChanged(position)
+            views.render(grid, shown)
         }
     }
 
@@ -285,30 +330,6 @@ class HomeActivity : AppCompatActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_CALL) pendingCall = null
-    }
-
-    /** Spazio uniforme fra i riquadri, senza margini nel layout dell'elemento. */
-    private inner class GapDecoration : RecyclerView.ItemDecoration() {
-        override fun getItemOffsets(
-            outRect: Rect,
-            view: View,
-            parent: RecyclerView,
-            state: RecyclerView.State
-        ) {
-            val gap = resources.getDimensionPixelSize(R.dimen.tile_gap)
-            val lm = parent.layoutManager as? GridLayoutManager ?: return
-            val params = view.layoutParams as? GridLayoutManager.LayoutParams ?: return
-            val spanCount = lm.spanCount
-            outRect.bottom = gap
-            if (params.spanSize >= spanCount) {
-                outRect.left = 0
-                outRect.right = 0
-            } else {
-                val index = params.spanIndex
-                outRect.left = index * gap / spanCount
-                outRect.right = gap - (index + 1) * gap / spanCount
-            }
-        }
     }
 
     companion object {

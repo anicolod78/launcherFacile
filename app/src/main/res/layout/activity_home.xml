@@ -19,6 +19,7 @@
         android:focusable="true"
         android:contentDescription="@string/long_press_hint">
 
+        <!-- Un tocco apre le sveglie, come su qualunque orologio di Android. -->
         <TextView
             android:id="@+id/clock"
             android:layout_width="wrap_content"
@@ -27,7 +28,10 @@
             android:textColor="@color/on_background"
             android:textSize="@dimen/clock_size"
             android:fontFamily="sans-serif-light"
-            android:includeFontPadding="false" />
+            android:includeFontPadding="false"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/clock_opens_alarms" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -57,6 +61,23 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="0dp" />
         </LinearLayout>
+
+        <!-- Sveglia impostata e timer in corso. Sparisce quando non c'e' nulla. -->
+        <TextView
+            android:id="@+id/alarm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/on_background_dim"
+            android:textSize="@dimen/date_size"
+            android:paddingTop="6dp"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
@@ -70,8 +91,8 @@
         android:textSize="20sp"
         android:visibility="gone" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/tiles"
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -80,6 +101,12 @@
         android:paddingBottom="16dp"
         android:clipToPadding="false"
         android:overScrollMode="ifContentScrolls"
-        android:scrollbars="none" />
+        android:scrollbars="none">
+
+        <it.launcherfacile.TileGrid
+            android:id="@+id/tiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
 
 </LinearLayout>

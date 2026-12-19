@@ -151,14 +151,15 @@ object Apps {
                     key = key,
                     label = candidate.label,
                     color = candidate.color,
-                    wide = false,
+                    width = 1,
+                    height = 1,
                     glyph = candidate.glyph
                 )
             )
         }
 
         // Il primo riquadro (di solito il telefono) parte largo: e' il piu' usato.
-        tiles.firstOrNull()?.wide = true
+        tiles.firstOrNull()?.width = Tile.MAX_WIDTH
         return tiles
     }
 

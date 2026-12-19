@@ -11,89 +11,103 @@ import android.util.LruCache
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
-import androidx.recyclerview.widget.RecyclerView
 
 /**
- * Disegna i riquadri. Niente trascinamento, niente menu a pressione prolungata:
- * un riquadro si puo' solo toccare.
+ * Disegna i riquadri dentro la [TileGrid]. Niente trascinamento, niente menu a
+ * pressione prolungata: un riquadro si puo' solo toccare.
+ *
+ * Le viste si ricreano solo quando cambia la lista dei riquadri o la loro
+ * misura; un aggiornamento del meteo o dei pallini riscrive il contenuto di
+ * quelle che ci sono gia'.
  */
-class TileAdapter(
+class TileViews(
     private val context: Context,
     private val prefs: Prefs,
     private val onTap: (Tile) -> Unit
-) : RecyclerView.Adapter<TileAdapter.Holder>() {
+) {
 
-    private val items = mutableListOf<Tile>()
     private val inflater = LayoutInflater.from(context)
     private val photos = LruCache<String, Bitmap>(12)
 
-    /** Lato di un riquadro normale, in pixel. Lo calcola la schermata. */
-    var tileSize: Int = 0
+    /** Com'era fatta la griglia l'ultima volta, per capire se va rifatta. */
+    private var ultimeFirme: List<String> = emptyList()
+    private var ultimeColonne = 0
 
-    fun submit(tiles: List<Tile>) {
-        items.clear()
-        items.addAll(tiles)
-        notifyDataSetChanged()
-    }
+    fun render(grid: TileGrid, tiles: List<Tile>) {
+        val firme = tiles.map { firmaDi(it) }
+        val stessaGriglia = firme == ultimeFirme &&
+            grid.columns == ultimeColonne &&
+            grid.childCount == tiles.size
 
-    fun isWide(position: Int): Boolean = position in items.indices && items[position].wide
+        if (!stessaGriglia) {
+            grid.removeAllViews()
+            tiles.forEach { tile ->
+                val larga = tile.width.coerceIn(1, grid.columns)
+                val view = inflater.inflate(layoutDi(tile, larga), grid, false)
+                view.layoutParams = TileGrid.LayoutParams(larga, tile.height)
+                view.tag = Holder(view)
+                grid.addView(view)
+            }
+            ultimeFirme = firme
+            ultimeColonne = grid.columns
+        }
 
-    /** Posizione del riquadro meteo, o -1 se non c'e'. */
-    fun weatherPosition(): Int = items.indexOfFirst { it.kind == Tile.KIND_WEATHER }
-
-    override fun getItemCount(): Int = items.size
-
-    override fun getItemViewType(position: Int): Int {
-        val tile = items[position]
-        return when {
-            tile.kind == Tile.KIND_WEATHER && tile.wide -> TYPE_WEATHER
-            tile.kind == Tile.KIND_CONTACT -> TYPE_CONTACT
-            tile.wide -> TYPE_WIDE
-            else -> TYPE_SQUARE
+        tiles.forEachIndexed { index, tile ->
+            val view = grid.getChildAt(index) ?: return@forEachIndexed
+            val holder = view.tag as? Holder ?: Holder(view).also { view.tag = it }
+            bind(holder, tile, grid)
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val layout = when (viewType) {
-            TYPE_WEATHER -> R.layout.item_tile_weather
-            TYPE_CONTACT -> R.layout.item_tile_contact
-            TYPE_WIDE -> R.layout.item_tile_wide
-            else -> R.layout.item_tile
-        }
-        return Holder(inflater.inflate(layout, parent, false))
+    /**
+     * Due riquadri con la stessa firma si disegnano con la stessa vista: se la
+     * firma non cambia basta riscrivere il contenuto.
+     */
+    private fun firmaDi(tile: Tile): String =
+        "${tile.kind}|${tile.key}|${tile.width}x${tile.height}"
+
+    private fun layoutDi(tile: Tile, larghezzaReale: Int): Int = when {
+        tile.kind == Tile.KIND_CONTACT -> R.layout.item_tile_contact
+        // Il meteo ha bisogno di sviluppo in orizzontale: icona, temperatura e
+        // previsioni una accanto all'altra. Su una casella sola non ci stanno.
+        tile.kind == Tile.KIND_WEATHER && larghezzaReale >= 2 -> R.layout.item_tile_weather
+        larghezzaReale > tile.height -> R.layout.item_tile_wide
+        else -> R.layout.item_tile
     }
 
-    override fun onBindViewHolder(holder: Holder, position: Int) {
-        val tile = items[position]
+    private fun bind(holder: Holder, tile: Tile, grid: TileGrid) {
         val scale = prefs.textScale
+        val larghezza = tile.width.coerceIn(1, grid.columns)
+        val larga = larghezza > tile.height
 
-        // Il riquadro meteo ha tre righe di testo: gli serve un po' piu' di altezza.
-        val tileHeight = when {
-            tile.kind == Tile.KIND_WEATHER && tile.wide -> (tileSize * 0.95f).toInt()
-            tile.wide -> (tileSize * 0.74f).toInt()
-            else -> tileSize
-        }
-        holder.itemView.layoutParams = holder.itemView.layoutParams.apply {
-            height = tileHeight
-        }
+        val lato = grid.cellSize()
+        val gap = grid.gap
+        val tileW = larghezza * lato + (larghezza - 1) * gap
+        val tileH = tile.height * lato + (tile.height - 1) * gap
+
+        // Un riquadro grande merita scritte e icone piu' grandi: altrimenti
+        // diventa solo una macchia di colore con un francobollo in mezzo.
+        val ingrandimento = 1f + 0.5f * (minOf(larghezza, tile.height) - 1)
 
         paintBackground(holder.itemView, tile.color)
 
         when (tile.kind) {
-            Tile.KIND_WEATHER -> bindWeather(holder, tile, scale)
-            Tile.KIND_CONTACT -> bindContact(holder, tile, scale)
-            else -> bindNormal(holder, tile, scale)
+            Tile.KIND_WEATHER -> bindWeather(holder, tile, scale, larga, larghezza, ingrandimento)
+            Tile.KIND_CONTACT -> bindContact(holder, tile, scale, larga, ingrandimento)
+            else -> bindNormal(holder, tile, scale, larga, ingrandimento)
         }
 
         holder.icon?.let { icon ->
-            val iconSide =
-                if (tile.wide) (tileHeight * 0.52f).toInt() else (tileSize * 0.40f).toInt()
+            val iconSide = if (larga) {
+                (tileH * 0.52f).toInt()
+            } else {
+                (minOf(tileW, tileH) * 0.40f).toInt()
+            }
             icon.layoutParams = icon.layoutParams.apply {
                 width = iconSide
                 height = iconSide
@@ -108,7 +122,6 @@ class TileAdapter(
         holder.itemView.setOnLongClickListener { true }
     }
 
-
     /**
      * Scrive il nome alla dimensione scelta, ma lo lascia rimpicciolire fino al
      * minimo se non ci sta: su schermi stretti "Fotocamera" o "Impostazioni"
@@ -117,6 +130,20 @@ class TileAdapter(
     private fun fitLabel(label: TextView, sizeSp: Float) {
         val max = sizeSp.coerceAtLeast(10f)
         val min = (max * 0.68f).coerceAtLeast(9f).coerceAtMost(max)
+
+        // L'autodimensionamento non va d'accordo con un'altezza "wrap_content":
+        // Android misura la riga alla dimensione piu' piccola, e su un riquadro
+        // grande le lettere con la coda finiscono tagliate. L'altezza quindi
+        // gliela diamo noi, ricavata dalla dimensione massima del testo.
+        val rigaPx = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            max * 1.3f,
+            context.resources.displayMetrics
+        ).toInt()
+        label.layoutParams = label.layoutParams.apply {
+            height = rigaPx + label.paddingTop + label.paddingBottom
+        }
+
         TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             label,
             min.toInt().coerceAtLeast(1),
@@ -125,9 +152,16 @@ class TileAdapter(
             TypedValue.COMPLEX_UNIT_SP
         )
     }
-    private fun bindNormal(holder: Holder, tile: Tile, scale: Float) {
+
+    private fun bindNormal(
+        holder: Holder,
+        tile: Tile,
+        scale: Float,
+        larga: Boolean,
+        ingrandimento: Float
+    ) {
         holder.label.text = tile.label
-        val baseLabel = if (tile.wide) 28f else 15f
+        val baseLabel = if (larga) 28f else 15f * ingrandimento
         fitLabel(holder.label, baseLabel * scale)
 
         holder.condition?.visibility = View.GONE
@@ -147,9 +181,15 @@ class TileAdapter(
     }
 
     /** Riquadro di una persona: la foto riempie il quadrato, il nome sta sotto. */
-    private fun bindContact(holder: Holder, tile: Tile, scale: Float) {
+    private fun bindContact(
+        holder: Holder,
+        tile: Tile,
+        scale: Float,
+        larga: Boolean,
+        ingrandimento: Float
+    ) {
         holder.label.text = tile.label
-        fitLabel(holder.label, (if (tile.wide) 24f else 17f) * scale)
+        fitLabel(holder.label, (if (larga) 24f else 17f * ingrandimento) * scale)
         holder.itemView.contentDescription =
             context.getString(R.string.contact_tile_description, tile.label)
 
@@ -166,13 +206,20 @@ class TileAdapter(
             holder.initials?.let { view ->
                 view.visibility = View.VISIBLE
                 view.text = ContactsRepo.initialsOf(tile.label)
-                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f * scale)
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f * ingrandimento * scale)
             }
         }
     }
 
     /** Il riquadro meteo mostra temperatura, condizione e citta'. */
-    private fun bindWeather(holder: Holder, tile: Tile, scale: Float) {
+    private fun bindWeather(
+        holder: Holder,
+        tile: Tile,
+        scale: Float,
+        larga: Boolean,
+        larghezza: Int,
+        ingrandimento: Float
+    ) {
         val city = prefs.cityName
         val temperature = prefs.weatherTemperature
         val code = prefs.weatherCode
@@ -191,7 +238,7 @@ class TileAdapter(
         holder.label.text = headline
         holder.label.setTextSize(
             TypedValue.COMPLEX_UNIT_SP,
-            (if (tile.wide) 38f else 22f) * scale
+            (if (larga) 38f else 22f * ingrandimento) * scale
         )
 
         holder.condition?.let { view ->
@@ -226,17 +273,17 @@ class TileAdapter(
         val drawable = ContextCompat.getDrawable(context, iconRes)
         holder.icon?.setImageDrawable(drawable?.let { Icons.paintWhite(it) })
 
-        bindForecast(holder, tile, scale)
+        bindForecast(holder, scale, larghezza >= 2)
     }
 
     /**
-     * Le previsioni dei prossimi giorni, in piccolo sul lato destro. Solo sul
-     * riquadro largo: su un quadrato non ci starebbero senza diventare
-     * illeggibili, ed e' il contrario di quello che serve qui.
+     * Le previsioni dei prossimi giorni, in piccolo sul lato destro. Solo se il
+     * riquadro e' largo almeno due caselle: su una sola non ci starebbero senza
+     * diventare illeggibili, ed e' il contrario di quello che serve qui.
      */
-    private fun bindForecast(holder: Holder, tile: Tile, scale: Float) {
+    private fun bindForecast(holder: Holder, scale: Float, cheCiStia: Boolean) {
         val box = holder.forecast ?: return
-        val days = if (tile.wide) prefs.weatherDays else emptyList()
+        val days = if (cheCiStia) prefs.weatherDays else emptyList()
 
         if (days.isEmpty()) {
             box.visibility = View.GONE
@@ -244,8 +291,8 @@ class TileAdapter(
         }
         box.visibility = View.VISIBLE
 
-        // Le righe si creano una volta sola e poi si riusano: l'adapter puo'
-        // ridisegnare il riquadro a ogni aggiornamento del meteo.
+        // Le righe si creano una volta sola e poi si riusano: il riquadro viene
+        // ridisegnato a ogni aggiornamento del meteo.
         while (box.childCount < days.size) {
             inflater.inflate(R.layout.item_forecast_day, box, true)
         }
@@ -352,22 +399,15 @@ class TileAdapter(
         view.background = RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), shape, mask)
     }
 
-    class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        val icon: ImageView? = view.findViewById(R.id.icon)
-        val photo: ImageView? = view.findViewById(R.id.photo)
-        val initials: TextView? = view.findViewById(R.id.initials)
-        val scrim: View? = view.findViewById(R.id.scrim)
-        val label: TextView = view.findViewById(R.id.label)
-        val condition: TextView? = view.findViewById(R.id.condition)
-        val sublabel: TextView? = view.findViewById(R.id.sublabel)
-        val badge: TextView? = view.findViewById(R.id.badge)
-        val forecast: LinearLayout? = view.findViewById(R.id.forecast)
-    }
-
-    companion object {
-        private const val TYPE_SQUARE = 0
-        private const val TYPE_WIDE = 1
-        private const val TYPE_WEATHER = 2
-        private const val TYPE_CONTACT = 3
+    private class Holder(val itemView: View) {
+        val icon: ImageView? = itemView.findViewById(R.id.icon)
+        val photo: ImageView? = itemView.findViewById(R.id.photo)
+        val initials: TextView? = itemView.findViewById(R.id.initials)
+        val scrim: View? = itemView.findViewById(R.id.scrim)
+        val label: TextView = itemView.findViewById(R.id.label)
+        val condition: TextView? = itemView.findViewById(R.id.condition)
+        val sublabel: TextView? = itemView.findViewById(R.id.sublabel)
+        val badge: TextView? = itemView.findViewById(R.id.badge)
+        val forecast: LinearLayout? = itemView.findViewById(R.id.forecast)
     }
 }
