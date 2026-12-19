@@ -1,6 +1,6 @@
 # Cronologia delle versioni
 
-## Non ancora pubblicato
+## 1.3 — 20 dicembre 2026
 
 - I riquadri hanno una **misura libera**, contata in caselle: da 1×1 fino a 3×3,
   quindi anche il **quadrato grande 2×2** che prima non si poteva fare. Si
